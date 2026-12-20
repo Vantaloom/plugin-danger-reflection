@@ -60,6 +60,7 @@ pub struct RawResponse {
     pub body: Vec<u8>,
 }
 
+#[derive(Debug)]
 pub struct ConnectError {
     pub http_status: u16,
     pub code: &'static str,
