@@ -1,0 +1,18 @@
+{
+  "id": "builtin.danger-reflection",
+  "name": "危险反思",
+  "version": "3.0.1",
+  "category": "builtin",
+  "locked": false,
+  "defaultEnabled": true,
+  "transport": "loopback-http",
+  "routes": [
+    "/vantaloom.plugins.danger_reflection.v1.DangerReflectionService/"
+  ],
+  "provides": [
+    "danger-reflection"
+  ],
+  "optionalInject": [
+    "acp-host"
+  ]
+}

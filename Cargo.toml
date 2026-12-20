@@ -1,0 +1,18 @@
+[package]
+name = "vantaloom-builtin-danger-reflection"
+version = "3.0.1"
+edition = "2021"
+description = "Lossless Rust implementation of Vantaloom builtin.danger-reflection plugin (loopback-http, JSON + Protobuf ConnectRPC)"
+
+[dependencies]
+prost = "0.13"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ureq = { version = "2", default-features = false, features = ["json"] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
