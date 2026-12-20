@@ -300,18 +300,18 @@ impl DangerReflectionApp {
                     Err(e) => e.into_response(),
                 }
             }
-            _ => ConnectError::unimplemented(format!("unknown procedure: {}", req.path))
+            _ => ConnectError::not_found(format!("unknown procedure: {}", req.path))
                 .into_response(),
         }
     }
 }
 
 fn main() {
-    let env = PluginEnv::from_env("builtin.danger-reflection");
+    let env = Arc::new(PluginEnv::from_process("builtin.danger-reflection"));
     let agents: Option<Arc<dyn AgentsClient>> = if env.kernel_url.is_empty() {
         None
     } else {
-        Some(Arc::new(HttpAcpHostClient::new(env.clone())))
+        Some(Arc::new(HttpAcpHostClient::new((*env).clone())))
     };
     let app = Arc::new(DangerReflectionApp::new(agents));
     if let Err(e) = serve_loopback(env, move |req| app.handle(req)) {
