@@ -1,8 +1,16 @@
 {
   "id": "builtin.danger-reflection",
   "name": "危险反思",
-  "version": "3.0.1",
-  "category": "builtin",
+  "version": "3.0.2",
+  "api": "1.0",
+  "publisher": "Vantaloom",
+  "official": true,
+  "category": "tool",
+  "summary": "自动模式拦下的命令，让智能体自己再想一遍",
+  "description": "自动模式判断为危险的命令不直接执行，先让智能体根据自己的上下文再考虑一次，确认必要才继续。",
+  "permissions": [
+    "model"
+  ],
   "locked": false,
   "defaultEnabled": true,
   "transport": "loopback-http",
