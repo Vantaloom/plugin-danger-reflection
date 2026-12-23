@@ -182,9 +182,9 @@ impl DangerReflectionApp {
     }
 
     pub fn reflect(&self, msg: ReflectRequest) -> Result<ReflectResponse, ConnectError> {
-        if msg.conversation_id.trim().is_empty() || msg.tool_call_id.trim().is_empty() {
+        if msg.conversation_id.trim().is_empty() {
             return Err(ConnectError::invalid_argument(
-                "conversation_id and tool_call_id are required",
+                "conversation_id is required",
             ));
         }
         let started = Instant::now();
@@ -197,6 +197,11 @@ impl DangerReflectionApp {
             out.unsupported_reason = "acp-host is unavailable".to_string();
             return Ok(out);
         };
+        if msg.tool_call_id.trim().is_empty() {
+            out.failure = NO_CONTEXT_FAILURE.to_string();
+            out.unsupported_reason = "智能体没有报告这条调用，认不出要反思的是哪一条".to_string();
+            return Ok(out);
+        }
 
         let mut scores = HashMap::with_capacity(msg.scores.len());
         for sc in &msg.scores {
@@ -437,5 +442,20 @@ mod tests {
             .unwrap();
         assert_eq!(resp.verdict, VERDICT_CONFIRM);
         assert_eq!(resp.reason, "安全检查");
+    }
+
+    #[test]
+    fn a_call_without_its_id_says_why_nobody_was_asked() {
+        let fake = Arc::new(FakeAgents::new(vec![]));
+        let app = DangerReflectionApp::new(Some(fake.clone()));
+        let resp = app
+            .reflect(ReflectRequest {
+                conversation_id: "c1".to_string(),
+                ..Default::default()
+            })
+            .unwrap();
+        assert_eq!(resp.verdict, VERDICT_UNDECIDED);
+        assert!(resp.unsupported_reason.contains("没有报告这条调用"));
+        assert!(fake.phases.lock().unwrap().is_empty());
     }
 }
