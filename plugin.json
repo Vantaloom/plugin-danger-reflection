@@ -8,6 +8,13 @@
   "category": "tool",
   "summary": "自动模式拦下的命令，让智能体自己再想一遍",
   "description": "自动模式判断为危险的命令不直接执行，先让智能体根据自己的上下文再考虑一次，确认必要才继续。",
+  "translations": {
+    "en": {
+      "name": "Danger reflection",
+      "summary": "Lets the agent think again about a command auto mode stopped",
+      "description": "A command auto mode judges dangerous does not run right away. The agent first reconsiders it with its own context, and goes on only if it is really needed."
+    }
+  },
   "permissions": [
     "model"
   ],
