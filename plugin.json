@@ -1,7 +1,7 @@
 {
   "id": "builtin.danger-reflection",
   "name": "危险反思",
-  "version": "3.0.3",
+  "version": "3.0.4",
   "api": "1.0",
   "publisher": "Vantaloom",
   "official": true,

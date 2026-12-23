@@ -1,6 +1,6 @@
 [package]
 name = "vantaloom-builtin-danger-reflection"
-version = "3.0.2"
+version = "3.0.4"
 edition = "2021"
 description = "Lossless Rust implementation of Vantaloom builtin.danger-reflection plugin (loopback-http, JSON + Protobuf ConnectRPC)"
 
