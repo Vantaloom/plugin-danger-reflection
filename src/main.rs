@@ -1,3 +1,5 @@
+#[path = "../../../Vantaloom-ui/sdk/rust/diagnostics.rs"]
+mod diagnostics;
 mod http_server;
 mod parse;
 mod prompt;
@@ -162,12 +164,12 @@ impl AgentsClient for HttpAcpHostClient {
             "toolCallId": tool_call_id,
             "phase": phase,
         });
-        if let Err(e) = self.post_acp(
+        if self.post_acp(
             "/vantaloom.plugins.acp_host.v1.AcpHostService/MarkToolCallPhase",
             &body,
             Duration::from_secs(3),
-        ) {
-            eprintln!("[danger-reflection] mark {phase} on {conversation_id}/{tool_call_id}: {e}");
+        ).is_err() {
+            diagnostics::report("reflection.phase", "unavailable", "unknown");
         }
     }
 }
@@ -301,7 +303,16 @@ impl DangerReflectionApp {
                     Err(e) => return e.into_response(),
                 };
                 match self.reflect(parsed) {
-                    Ok(resp) => encode_resp(req.codec, &resp),
+                    Ok(resp) => {
+                        if resp.verdict != VERDICT_STOPPED && !resp.failure.is_empty() {
+                            if resp.unsupported_reason.is_empty() {
+                                diagnostics::report("reflection.ask", "unavailable", "unknown");
+                            } else {
+                                diagnostics::report("reflection.context", "failed_precondition", "dependency");
+                            }
+                        }
+                        encode_resp(req.codec, &resp)
+                    }
                     Err(e) => e.into_response(),
                 }
             }
@@ -313,6 +324,7 @@ impl DangerReflectionApp {
 
 fn main() {
     let env = Arc::new(PluginEnv::from_process("builtin.danger-reflection"));
+    diagnostics::start(&env.kernel_url, &env.plugin_id, &env.internal_token);
     let agents: Option<Arc<dyn AgentsClient>> = if env.kernel_url.is_empty() {
         None
     } else {
